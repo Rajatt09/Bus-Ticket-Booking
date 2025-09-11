@@ -5,7 +5,7 @@ import pg from "pg";
 
 const sequelize = new Sequelize(process.env.DATABASE_URL, {
   dialect: "postgres",
-  logging: false, // keep your old logging option
+  logging: false,
   dialectModule: pg,
   pool: {
     max: 5,
@@ -18,9 +18,6 @@ const sequelize = new Sequelize(process.env.DATABASE_URL, {
       require: true,
       rejectUnauthorized: false,
     },
-    // Force IPv4 resolution
-    lookup: (hostname, opts, cb) =>
-      dns.lookup(hostname, { family: 4, all: false }, cb),
   },
 });
 
