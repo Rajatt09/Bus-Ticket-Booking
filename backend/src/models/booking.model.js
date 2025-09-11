@@ -1,31 +1,30 @@
 // models/Booking.js
 import { DataTypes } from "sequelize";
 import { sequelize } from "../db/index.js";
-import User from "./User.js";
-import BusTrip from "./BusTrip.js";
-import Seat from "./Seat.js";
+import User from "./user.model.js";
+import BusTrip from "./bustrip.model.js";
 
 const Booking = sequelize.define(
   "Booking",
   {
+    userId: {
+      type: DataTypes.UUID,
+      allowNull: false,
+      references: { model: User, key: "sub" },
+    },
+    tripId: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      references: { model: BusTrip, key: "id" },
+    },
+    seats: { type: DataTypes.JSON, allowNull: false }, // ["A1","A2"]
     totalAmount: { type: DataTypes.FLOAT, allowNull: false },
-    paymentStatus: {
-      type: DataTypes.ENUM("pending", "completed", "failed"),
+    status: {
+      type: DataTypes.ENUM("pending", "paid"),
       defaultValue: "pending",
     },
-    invoiceUrl: { type: DataTypes.STRING }, // PDF invoice URL
   },
   { timestamps: true }
 );
-
-// Relations
-Booking.belongsTo(User);
-User.hasMany(Booking);
-
-Booking.belongsTo(BusTrip);
-BusTrip.hasMany(Booking);
-
-Booking.belongsToMany(Seat, { through: "BookingSeats" });
-Seat.belongsToMany(Booking, { through: "BookingSeats" });
 
 export default Booking;

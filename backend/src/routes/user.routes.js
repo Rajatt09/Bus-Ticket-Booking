@@ -1,12 +1,20 @@
 import express from "express";
 import {
-  authMiddleware,
-  // adminMiddleware,
-} from "../middlewares/auth.middleware.js";
+  getProfile,
+  updateProfile,
+  getMyTripBookings,
+} from "../controllers/user.controller.js";
+import { authMiddleware } from "../middlewares/auth.middleware.js";
+import { roleCheck } from "../middlewares/roleCheck.middleware.js";
 
 const router = express.Router();
 
-// router.post("/trips", authMiddleware, adminMiddleware, createTrip);
-// router.delete("/trips/:id", authMiddleware, adminMiddleware, deleteTrip);
+router.get("/me", authMiddleware, getProfile);
+
+// Update profile
+router.put("/me", authMiddleware, updateProfile);
+
+// Get all users (organizer or admin only)
+router.get("/", authMiddleware, roleCheck("organizer"), getMyTripBookings);
 
 export default router;

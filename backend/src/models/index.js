@@ -1,0 +1,16 @@
+import User from "./user.model.js";
+import BusTrip from "./bustrip.model.js";
+import Booking from "./booking.model.js";
+
+// User → BusTrip / Booking
+User.hasMany(BusTrip, { foreignKey: "organizerId", sourceKey: "sub" });
+BusTrip.belongsTo(User, { foreignKey: "organizerId", targetKey: "sub" });
+
+User.hasMany(Booking, { foreignKey: "userId", sourceKey: "sub" });
+Booking.belongsTo(User, { foreignKey: "userId", targetKey: "sub" });
+
+// BusTrip → Booking
+BusTrip.hasMany(Booking, { foreignKey: "tripId" });
+Booking.belongsTo(BusTrip, { foreignKey: "tripId" });
+
+export { User, BusTrip, Booking };
