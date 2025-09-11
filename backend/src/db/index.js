@@ -1,12 +1,30 @@
 import { DB_NAME } from "../constants.js";
 import { Sequelize } from "sequelize";
+import dns from "dns";
+import pg from "pg";
 
 const sequelize = new Sequelize(process.env.DATABASE_URL, {
   dialect: "postgres",
-  logging: false,
+  logging: false, // keep your old logging option
+  dialectModule: pg,
+  pool: {
+    max: 5,
+    min: 0,
+    acquire: 30000,
+    idle: 10000,
+  },
+  dialectOptions: {
+    ssl: {
+      require: true,
+      rejectUnauthorized: false,
+    },
+    // Force IPv4 resolution
+    lookup: (hostname, opts, cb) =>
+      dns.lookup(hostname, { family: 4, all: false }, cb),
+  },
 });
 
-await sequelize.sync({ alter: true });
+// await sequelize.sync({ alter: true });
 
 const connectDB = async () => {
   try {
