@@ -1,5 +1,5 @@
 import User from "./user.model.js";
-import BusTrip from "./bustrip.model.js";
+import BusTrip from "./busTrip.model.js";
 import Booking from "./booking.model.js";
 
 // User → BusTrip / Booking

@@ -2,7 +2,7 @@
 import { DataTypes } from "sequelize";
 import { sequelize } from "../db/index.js";
 import User from "./user.model.js";
-import BusTrip from "./bustrip.model.js";
+import BusTrip from "./busTrip.model.js";
 
 const Booking = sequelize.define(
   "Booking",
