@@ -17,7 +17,7 @@ const Booking = sequelize.define(
       allowNull: false,
       references: { model: BusTrip, key: "id" },
     },
-    seats: { type: DataTypes.JSON, allowNull: false }, // ["A1","A2"]
+    seats: { type: DataTypes.JSON, allowNull: false },
     totalAmount: { type: DataTypes.FLOAT, allowNull: false },
     status: {
       type: DataTypes.ENUM("pending", "paid"),

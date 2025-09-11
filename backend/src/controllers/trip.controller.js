@@ -4,7 +4,6 @@ import Redis from "ioredis";
 
 const redis = new Redis(process.env.REDIS_URL);
 
-// Get held seats for one trip
 async function getHeldSeatsForTrip(tripId) {
   const pattern = `trip:${tripId}:seat:*`;
   const stream = redis.scanStream({ match: pattern });
@@ -15,7 +14,7 @@ async function getHeldSeatsForTrip(tripId) {
       const values = await redis.mget(keys);
       keys.forEach((key, idx) => {
         if (values[idx]) {
-          const seat = key.split(":").pop(); // last part = seat number
+          const seat = key.split(":").pop();
           heldSeats.push(seat);
         }
       });
@@ -24,7 +23,6 @@ async function getHeldSeatsForTrip(tripId) {
   return heldSeats;
 }
 
-// Create a new trip
 export const createTrip = async (req, res) => {
   try {
     const {
@@ -74,19 +72,16 @@ export const getOrganiserTrips = async (req, res) => {
   }
 };
 
-// Get trip details
 export const getTripById = async (req, res) => {
   try {
     const trip = await BusTrip.findByPk(req.params.id);
     if (!trip) return res.status(404).json({ error: "Trip not found" });
 
-    // ✅ Fetch booked seats
     const bookings = await Booking.findAll({
       where: { tripId: trip.id, status: "paid" },
     });
     const bookedSeats = bookings.flatMap((b) => b.seats);
 
-    // ✅ Fetch held seats from Redis
     const heldSeats = await getHeldSeatsForTrip(trip.id);
     console.log("heldSeats:", heldSeats);
 
@@ -100,20 +95,17 @@ export const getTripById = async (req, res) => {
   }
 };
 
-// Get all trips
 export const getAllTrips = async (req, res) => {
   try {
     const trips = await BusTrip.findAll({ raw: true });
     const result = [];
 
     for (const trip of trips) {
-      // Booked seats
       const bookings = await Booking.findAll({
         where: { tripId: trip.id, status: "paid" },
       });
       const bookedSeats = bookings.flatMap((b) => b.seats);
 
-      // Held seats
       const heldSeats = await getHeldSeatsForTrip(trip.id);
 
       const totalSeats = trip.seatingLayout.seats.length;

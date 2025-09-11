@@ -23,7 +23,6 @@ import authRoutes from "./routes/auth.routes.js";
 import userRoutes from "./routes/user.routes.js";
 import tripRoutes from "./routes/trip.routes.js";
 import bookingRoutes from "./routes/booking.routes.js";
-// import adminRoutes from "./routes/admin.routes.js";
 
 //routes declaration
 

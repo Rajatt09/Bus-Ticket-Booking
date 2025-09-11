@@ -5,13 +5,13 @@ import User from "./user.model.js";
 const BusTrip = sequelize.define(
   "BusTrip",
   {
-    title: { type: DataTypes.STRING, allowNull: false }, // e.g., "Delhi → Jaipur"
+    title: { type: DataTypes.STRING, allowNull: false },
     route: { type: DataTypes.STRING, allowNull: false },
     departureTime: { type: DataTypes.DATE, allowNull: false },
     arrivalTime: { type: DataTypes.DATE, allowNull: false },
-    busType: { type: DataTypes.STRING, allowNull: false }, // AC / Non-AC
-    seatingLayout: { type: DataTypes.JSON, allowNull: false }, // { rows: 10, cols: 4, seats: ["A1","A2"] }
-    seatPricing: { type: DataTypes.JSON, allowNull: false }, // { "A1": 500, "A2": 500 }
+    busType: { type: DataTypes.STRING, allowNull: false },
+    seatingLayout: { type: DataTypes.JSON, allowNull: false },
+    seatPricing: { type: DataTypes.JSON, allowNull: false },
     saleStart: { type: DataTypes.DATE, allowNull: false },
     saleEnd: { type: DataTypes.DATE, allowNull: false },
     organizerId: {

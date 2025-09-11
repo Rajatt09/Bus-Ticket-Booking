@@ -1,10 +1,10 @@
-import { Booking, BusTrip } from "../models/index.js";
+import { Booking, BusTrip, User } from "../models/index.js";
 import Redis from "ioredis";
 import { io } from "../sockets/socket.js";
+import { sendBookingEmail } from "../utils/sendEmail.js";
 
-const redis = new Redis(process.env.REDIS_URL); // Upstash URL
+const redis = new Redis(process.env.REDIS_URL);
 
-// Hold seats
 export const holdSeats = async (req, res) => {
   const { seats } = req.body;
   const tripId = req.params.id;
@@ -14,7 +14,6 @@ export const holdSeats = async (req, res) => {
     const trip = await BusTrip.findByPk(tripId);
     if (!trip) return res.status(404).json({ error: "Trip not found" });
 
-    // Check availability in Redis
     for (let seat of seats) {
       const key = `trip:${tripId}:seat:${seat}`;
       const exists = await redis.get(key);
@@ -23,20 +22,11 @@ export const holdSeats = async (req, res) => {
         return res.status(400).json({ error: `Seat ${seat} is already held.` });
     }
 
-    // Hold seats in Redis with TTL (e.g., 3 min)
     for (let seat of seats) {
       const key = `trip:${tripId}:seat:${seat}`;
-      await redis.set(key, JSON.stringify({ userId }), "EX", 180); // 180 sec TTL
+      await redis.set(key, JSON.stringify({ userId }), "EX", 180);
     }
 
-    // Debug: fetch back from Redis to confirm
-    for (let seat of seats) {
-      const key = `trip:${tripId}:seat:${seat}`;
-      const heldValue = await redis.get(key);
-    }
-
-    // Emit seat-held event
-    console.log("✅ Holding seats:", seats, "for trip", tripId);
     io.to(`trip-${tripId}`).emit("seat-status-update", {
       tripId: parseInt(tripId),
       seats,
@@ -50,7 +40,6 @@ export const holdSeats = async (req, res) => {
   }
 };
 
-// Purchase seats
 export const purchaseSeats = async (req, res) => {
   const { seats } = req.body;
   const tripId = req.params.id;
@@ -60,7 +49,6 @@ export const purchaseSeats = async (req, res) => {
     const trip = await BusTrip.findByPk(tripId);
     if (!trip) return res.status(404).json({ error: "Trip not found" });
 
-    // Verify Redis holds
     for (let seat of seats) {
       const key = `trip:${tripId}:seat:${seat}`;
       const hold = await redis.get(key);
@@ -69,13 +57,11 @@ export const purchaseSeats = async (req, res) => {
       }
     }
 
-    // Calculate total
     const totalAmount = seats.reduce(
       (sum, seat) => sum + trip.seatPricing[seat],
       0
     );
 
-    // Create booking in DB
     const booking = await Booking.create({
       userId,
       tripId,
@@ -84,13 +70,10 @@ export const purchaseSeats = async (req, res) => {
       status: "paid",
     });
 
-    // Remove holds from Redis
     for (let seat of seats) {
       const key = `trip:${tripId}:seat:${seat}`;
       await redis.del(key);
     }
-
-    // TODO: Send email + PDF confirmation
 
     io.to(`trip-${tripId}`).emit("seat-status-update", {
       tripId: parseInt(tripId),
@@ -99,13 +82,23 @@ export const purchaseSeats = async (req, res) => {
       userId,
     });
 
-    res.json({ message: "Purchase successful", booking });
+    // const organizer = await User.findByPk(trip.organizerId);
+    // console.log("organizer:", organizer);
+
+    const recipientEmails = [req.user.email];
+    // if (organizer?.email) recipientEmails.push(organizer.email);
+
+    await sendBookingEmail(booking, recipientEmails);
+
+    res.json({
+      message: "Purchase successful. Confirmation Email sent.",
+      booking,
+    });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 };
 
-// Get user's bookings
 export const getUserBookings = async (req, res) => {
   const userId = req.user.id;
 
@@ -115,7 +108,7 @@ export const getUserBookings = async (req, res) => {
       include: [
         {
           model: BusTrip,
-          as: "trip", //  must match the alias in association
+          as: "trip",
           attributes: [
             "id",
             "title",

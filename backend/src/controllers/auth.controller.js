@@ -6,13 +6,12 @@ const supabase = createClient(
   process.env.SUPABASE_SERVICE_ROLE_KEY
 );
 
-// Helper to create or fetch user in DB
 const createUserInDB = async (supabaseUser, role = "passenger") => {
   let user = await User.findOne({ where: { sub: supabaseUser.id } });
 
   if (!user) {
     user = await User.create({
-      sub: supabaseUser.id, // Supabase UUID
+      sub: supabaseUser.id,
       email: supabaseUser.email,
       name: supabaseUser.user_metadata?.full_name || "No Name",
       role,
@@ -51,10 +50,8 @@ export const login = async (req, res) => {
     user.user_metadata?.role || "passenger"
   );
 
-  // Create user in our database if not exists
   await createUserInDB(user, user.user_metadata?.role || "passenger");
 
-  // Set refresh_token in HttpOnly cookie
   res.cookie("refresh_token", session.refresh_token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
@@ -86,7 +83,6 @@ export const signUp = async (req, res) => {
 
   const { session, user } = data;
 
-  // Create user in database
   const dbUser = await createUserInDB(user, role);
 
   res.cookie("refresh_token", session?.refresh_token, {
@@ -109,10 +105,8 @@ export const refreshToken = async (req, res) => {
 
   const { session, user } = data;
 
-  // Get user from database
   const dbUser = await User.findOne({ where: { sub: user.id } });
 
-  // Reset cookie with new refresh token
   res.cookie("refresh_token", session.refresh_token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",

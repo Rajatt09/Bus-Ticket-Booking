@@ -21,8 +21,6 @@ const sequelize = new Sequelize(process.env.DATABASE_URL, {
   },
 });
 
-// await sequelize.sync({ alter: true });
-
 const connectDB = async () => {
   try {
     await sequelize.authenticate();

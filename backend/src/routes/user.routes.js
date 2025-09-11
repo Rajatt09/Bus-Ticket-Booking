@@ -11,10 +11,8 @@ const router = express.Router();
 
 router.get("/me", authMiddleware, getProfile);
 
-// Update profile
 router.put("/me", authMiddleware, updateProfile);
 
-// Get all users (organizer or admin only)
 router.get("/", authMiddleware, roleCheck("organizer"), getMyTripBookings);
 
 export default router;

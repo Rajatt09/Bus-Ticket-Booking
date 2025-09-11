@@ -1,6 +1,5 @@
 import { User } from "../models/index.js";
 
-// Get current logged-in user profile
 export const getProfile = async (req, res) => {
   try {
     const user = await User.findOne({
@@ -16,7 +15,6 @@ export const getProfile = async (req, res) => {
   }
 };
 
-// Update user profile (name, avatar)
 export const updateProfile = async (req, res) => {
   try {
     const { name, avatar } = req.body;
