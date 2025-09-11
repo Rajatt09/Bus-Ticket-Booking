@@ -74,7 +74,7 @@ BusBook is a full-stack bus ticketing application that allows passengers to book
 ### 1. Clone the repository
 
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/Rajatt09/Bus-Ticket-Booking.git
 cd Bus-Ticket-Booking
 ```
 

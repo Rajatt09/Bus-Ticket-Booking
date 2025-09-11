@@ -44,9 +44,19 @@ export default function Login() {
     <div>
       <div className="auth-container">
         <p className="render-free-tier-note">
-          Since this is deployed on Render free tier, it might take a few
-          minutes to respond.
+          This app is deployed on Render's free tier, so initial responses may
+          take a few minutes. In case of any delays or errors, you can refer to
+          screenshots in the{" "}
+          <a
+            href="https://github.com/Rajatt09/Bus-Ticket-Booking"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            README
+          </a>
+          .
         </p>
+
         <div className="auth-content">
           <div className="auth-left">
             <h1>BusBook</h1>
