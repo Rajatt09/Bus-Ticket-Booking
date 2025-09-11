@@ -42,16 +42,12 @@ function App() {
     <>
       <AuthChecker />
       <Routes>
-        {/* Public */}
         <Route path="/" element={<Login />} />
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
 
-        {/* Public */}
         <Route path="/profile" element={<Profile />} />
-        {/* <Route path="/unauthorized" element={<Unauthorized />} /> */}
 
-        {/* Passenger-only */}
         <Route
           path="/dashboard"
           element={
@@ -77,7 +73,6 @@ function App() {
           }
         />
 
-        {/* Organiser-only */}
         <Route
           path="/organiser/dashboard"
           element={

@@ -9,14 +9,14 @@ export default function Signup() {
   const [role, setRole] = useState("passenger");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false); // new state
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
     setMessage("");
-    setLoading(true); // show loading
+    setLoading(true);
     try {
       await signup(email, password, role);
       setMessage(
@@ -28,49 +28,58 @@ export default function Signup() {
     } catch (err) {
       setError(err.response?.data?.error || err.message);
     } finally {
-      setLoading(false); // hide loading
+      setLoading(false);
     }
   };
 
   return (
     <div className="auth-container">
-      <div className="auth-card">
-        <h2>Create Account</h2>
-        <form onSubmit={handleSubmit}>
-          <input
-            type="email"
-            placeholder="Email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-          <input
-            type="password"
-            placeholder="Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
+      <div className="auth-content">
+        <div className="auth-left">
+          <h1>BusBook</h1>
+          <p>Real-Time Bus Ticketing</p>
+        </div>
 
-          <select
-            value={role}
-            onChange={(e) => setRole(e.target.value)}
-            required
-          >
-            <option value="passenger">Passenger</option>
-            <option value="organizer">Organizer</option>
-          </select>
+        <div className="auth-separator"></div>
 
-          <button type="submit" disabled={loading}>
-            {loading ? "Please wait..." : "Sign Up"}
-          </button>
-        </form>
-        {message && <p className="success-msg">{message}</p>}
-        {error && <p className="error-msg">{error}</p>}
-        <p className="redirect-text">
-          Already have an account?{" "}
-          <span onClick={() => navigate("/login")}>Login</span>
-        </p>
+        <div className="auth-right">
+          <div className="auth-card">
+            <h2>Create Account</h2>
+            <form onSubmit={handleSubmit}>
+              <input
+                type="email"
+                placeholder="Email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+              <input
+                type="password"
+                placeholder="Password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+              <select
+                value={role}
+                onChange={(e) => setRole(e.target.value)}
+                required
+              >
+                <option value="passenger">Passenger</option>
+                <option value="organizer">Organizer</option>
+              </select>
+              <button type="submit" disabled={loading}>
+                {loading ? "Please wait..." : "Sign Up"}
+              </button>
+            </form>
+            {message && <p className="success-msg">{message}</p>}
+            {error && <p className="error-msg">{error}</p>}
+            <p className="redirect-text">
+              Already have an account?{" "}
+              <span onClick={() => navigate("/login")}>Login</span>
+            </p>
+          </div>
+        </div>
       </div>
     </div>
   );

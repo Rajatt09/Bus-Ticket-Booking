@@ -9,7 +9,6 @@ export async function holdSeats(tripId, seats) {
   }
 }
 
-// Purchase seats for a trip
 export async function purchaseSeats(tripId, seats) {
   try {
     const res = await axios.post(`/bookings/${tripId}/purchase`, { seats });
@@ -19,7 +18,6 @@ export async function purchaseSeats(tripId, seats) {
   }
 }
 
-// Get user's bookings
 export async function getUserBookings() {
   try {
     const res = await axios.get("/bookings/my-bookings");

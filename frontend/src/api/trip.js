@@ -18,7 +18,6 @@ export async function getOrganiserTrips() {
   }
 }
 
-// Get all trips (any logged-in user)
 export async function getAllTrips() {
   try {
     const res = await axios.get("/trips");
@@ -28,7 +27,6 @@ export async function getAllTrips() {
   }
 }
 
-// Get trip by ID
 export async function getTripById(tripId) {
   try {
     const res = await axios.get(`/trips/${tripId}`);

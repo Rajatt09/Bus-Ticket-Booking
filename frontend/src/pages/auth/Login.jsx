@@ -8,13 +8,13 @@ export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false); // new state
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
-    setLoading(true); // show loading
+    setLoading(true);
     try {
       await login(email, password);
 
@@ -26,7 +26,6 @@ export default function Login() {
         return;
       }
 
-      // Role-based redirection
       if (user.role === "passenger") {
         navigate("/dashboard", { replace: true });
       } else if (user.role === "organizer") {
@@ -37,38 +36,49 @@ export default function Login() {
     } catch (err) {
       setError(err.response?.data?.error || err.message);
     } finally {
-      setLoading(false); // hide loading
+      setLoading(false);
     }
   };
 
   return (
     <div className="auth-container">
-      <div className="auth-card">
-        <h2>Login</h2>
-        <form onSubmit={handleSubmit}>
-          <input
-            type="email"
-            placeholder="Email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-          <input
-            type="password"
-            placeholder="Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-          <button type="submit" disabled={loading}>
-            {loading ? "Please wait..." : "Login"}
-          </button>
-        </form>
-        {error && <p className="error-msg">{error}</p>}
-        <p className="redirect-text">
-          Don't have an account?{" "}
-          <span onClick={() => navigate("/signup")}>Sign Up</span>
-        </p>
+      <div className="auth-content">
+        <div className="auth-left">
+          <h1>BusBook</h1>
+          <p>Real-Time Bus Ticketing</p>
+        </div>
+
+        <div className="auth-separator"></div>
+
+        <div className="auth-right">
+          <div className="auth-card">
+            <h2>Login</h2>
+            <form onSubmit={handleSubmit}>
+              <input
+                type="email"
+                placeholder="Email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+              <input
+                type="password"
+                placeholder="Password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+              <button type="submit" disabled={loading}>
+                {loading ? "Please wait..." : "Login"}
+              </button>
+            </form>
+            {error && <p className="error-msg">{error}</p>}
+            <p className="redirect-text">
+              Don't have an account?{" "}
+              <span onClick={() => navigate("/signup")}>Sign Up</span>
+            </p>
+          </div>
+        </div>
       </div>
     </div>
   );

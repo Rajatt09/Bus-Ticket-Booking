@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { io } from "socket.io-client"; // 👈 import socket client
+import { io } from "socket.io-client";
 import { getTripById } from "../../api/trip";
 import { holdSeats, purchaseSeats } from "../../api/booking";
 import Navbar from "../../components/Navbar";
@@ -26,16 +26,13 @@ const TripDetails = () => {
   const [isProcessing, setIsProcessing] = useState(false);
   const [showCheckout, setShowCheckout] = useState(false);
 
-  // 👇 socket instance
   useEffect(() => {
     const socket = io(import.meta.env.VITE_API_URL, {
       withCredentials: true,
     });
 
-    // Join this trip room
     socket.emit("join-trip", id);
 
-    // Listen for seat updates
     socket.on("seat-status-update", ({ tripId, seats, status }) => {
       if (tripId !== parseInt(id)) return;
       console.log("Seat update received:", { tripId, seats, status });
@@ -105,13 +102,11 @@ const TripDetails = () => {
   };
 
   const handleSeatClick = (seatId) => {
-    // Prevent selecting if seat is already booked
     if (trip.bookedSeats?.includes(seatId)) {
       alert(`⚠️ Seat ${seatId} is already booked`);
       return;
     }
 
-    // Don't automatically show held seats; backend will check
     setSelectedSeats((prev) =>
       prev.includes(seatId)
         ? prev.filter((seat) => seat !== seatId)
@@ -124,21 +119,19 @@ const TripDetails = () => {
 
     setIsProcessing(true);
     try {
-      await holdSeats(id, selectedSeats); // backend will throw if seats held
+      await holdSeats(id, selectedSeats);
       setHeldSeats(selectedSeats);
-      setHoldTimer(180); // 3 min
+      setHoldTimer(180);
       setShowCheckout(true);
     } catch (err) {
       console.error("Failed to hold seats:", err);
 
-      // Extract backend error message
       const message =
         err.response?.data?.error || err.error || "Failed to hold seats";
 
       alert(`⚠️ ${message}`);
 
-      // Optional: remove already held seats from selection
-      const errorSeats = message.match(/\b[A-Z]\d+\b/g); // matches seat like D1
+      const errorSeats = message.match(/\b[A-Z]\d+\b/g);
       if (errorSeats) {
         setSelectedSeats((prev) =>
           prev.filter((seat) => !errorSeats.includes(seat))
@@ -153,7 +146,7 @@ const TripDetails = () => {
     setIsProcessing(true);
     try {
       await purchaseSeats(id, selectedSeats);
-      alert("✅ Purchase successful! Check your email for confirmation.");
+      alert("Purchase successful! Check your email for confirmation.");
       navigate("/my-bookings");
     } catch (error) {
       console.error("Failed to purchase seats:", error);
@@ -178,7 +171,6 @@ const TripDetails = () => {
 
   const getSeatStatus = (seatId) => {
     if (trip.bookedSeats?.includes(seatId)) return "booked";
-    // if (trip.heldSeats?.includes(seatId)) return "held";
     if (selectedSeats.includes(seatId)) return "selected";
     return "available";
   };
@@ -237,6 +229,12 @@ const TripDetails = () => {
           </div>
 
           <div className="seat-map-section">
+            <div className="purchase-success">
+              After purchasing, please check your email for the PDF invoice. If
+              you don’t see it in your <strong>Inbox</strong>, kindly check your{" "}
+              <strong>Spam</strong> folder.
+            </div>
+            <br />
             <div className="seat-map-header">
               <h2>Select Your Seats</h2>
               <div className="seat-legend">
@@ -248,10 +246,7 @@ const TripDetails = () => {
                   <div className="seat-demo selected"></div>
                   <span>Selected</span>
                 </div>
-                {/* <div className="legend-item">
-                  <div className="seat-demo held"></div>
-                  <span>Held</span>
-                </div> */}
+
                 <div className="legend-item">
                   <div className="seat-demo booked"></div>
                   <span>Booked</span>
@@ -260,8 +255,8 @@ const TripDetails = () => {
             </div>
             {holdTimer > 0 && (
               <div className="hold-warning">
-                ⚠️ Please do not refresh or go back while seats are held. They
-                will be automatically released in {formatTime(holdTimer)}.
+                Please do not refresh or go back while seats are held. They will
+                be automatically released in {formatTime(holdTimer)}.
               </div>
             )}
 
@@ -278,7 +273,7 @@ const TripDetails = () => {
                     className={`seat ${getSeatStatus(seatId)}`}
                     onClick={() => handleSeatClick(seatId)}
                   >
-                    <span className="seat-number">{seatId}</span>
+                    <span className="seat-number">{seatId}</span> <br />
                     <span className="seat-price">
                       ₹{trip.seatPricing[seatId]}
                     </span>
@@ -305,10 +300,12 @@ const TripDetails = () => {
               <div className="seats-list">
                 {selectedSeats.map((seat) => (
                   <div key={seat} className="selected-seat-item">
-                    <span className="seat-id">{seat}</span>
-                    <span className="seat-price">
-                      ₹{trip.seatPricing[seat]}
-                    </span>
+                    <div>
+                      <span className="seat-id">{seat}</span> <br />
+                      <span className="seat-price">
+                        ₹{trip.seatPricing[seat]}
+                      </span>
+                    </div>
                   </div>
                 ))}
               </div>

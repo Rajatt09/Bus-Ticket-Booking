@@ -2,7 +2,6 @@ import axios from "axios";
 import { refreshToken } from "./auth";
 import { store } from "../store/store";
 
-// Add access token to headers
 axios.interceptors.request.use((config) => {
   const token = store.getState().auth.accessToken;
   if (token) {
@@ -11,7 +10,6 @@ axios.interceptors.request.use((config) => {
   return config;
 });
 
-// Refresh on 401
 axios.interceptors.response.use(
   (res) => res,
   async (error) => {

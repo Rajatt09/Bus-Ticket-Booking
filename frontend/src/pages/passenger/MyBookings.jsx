@@ -17,7 +17,6 @@ const MyBookings = () => {
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // Mock data for demonstration - replace with actual API call
   useEffect(() => {
     const fetchBookings = async () => {
       try {

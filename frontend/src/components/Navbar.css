@@ -115,8 +115,8 @@
 @media (max-width: 768px) {
   .mobile-menu-toggle {
     display: block;
-    z-index: 1100; /* make sure it's above the menu */
-    position: relative; /* ensures z-index works */
+    z-index: 1100;
+    position: relative;
   }
 
   .navbar-menu {
@@ -132,7 +132,7 @@
     overflow: hidden;
     opacity: 0;
     transition: height 0.3s ease, opacity 0.3s ease;
-    z-index: 1000; /* below the hamburger */
+    z-index: 1000;
   }
 
   .navbar-menu.active {

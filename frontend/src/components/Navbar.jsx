@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useSelector } from "react-redux";
 import { logout } from "../api/auth";
 import { useNavigate } from "react-router-dom";
-import { Bus, User, LogOut, Menu, X } from "lucide-react";
+import { User, LogOut, Menu, X } from "lucide-react";
 import "./Navbar.css";
 
 const Navbar = () => {
@@ -38,7 +38,6 @@ const Navbar = () => {
             )
           }
         >
-          <Bus className="brand-icon" />
           <span className="brand-text">BusBook</span>
         </div>
 
