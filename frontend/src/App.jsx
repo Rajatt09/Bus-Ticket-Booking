@@ -87,15 +87,7 @@ function App() {
           }
         />
 
-        {/* Protected Routes
-        <Route
-          path="/dashboard"
-          element={
-            <ProtectedRoute>
-              <Dashboard />
-            </ProtectedRoute>
-          }
-        /> */}
+        <Route path="*" element={<>404 - Not Found</>} />
       </Routes>
     </>
   );
