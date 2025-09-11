@@ -1,7 +1,9 @@
 import { Server } from "socket.io";
 
-const socketConnection = async (server) => {
-  const io = new Server(server, {
+let io;
+
+export default function socketConnection(server) {
+  io = new Server(server, {
     cors: {
       origin: process.env.CLIENT_URL,
       methods: ["GET", "POST"],
@@ -10,12 +12,24 @@ const socketConnection = async (server) => {
   });
 
   io.on("connection", (socket) => {
-    // Handle socket events here
+    console.log("✅ New client connected");
+
+    socket.on("join-trip", (tripId) => {
+      socket.join(`trip-${tripId}`);
+      console.log(`Client joined room trip-${tripId}`);
+    });
+
+    socket.on("leave-trip", (tripId) => {
+      socket.leave(`trip-${tripId}`);
+      console.log(`Client left room trip-${tripId}`);
+    });
 
     socket.on("disconnect", () => {
-      console.log(`User disconnected: ${socket.id}`);
+      console.log("❌ Client disconnected");
     });
   });
-};
 
-export default socketConnection;
+  return io;
+}
+
+export { io };

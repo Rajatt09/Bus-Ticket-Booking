@@ -18,3 +18,13 @@ export async function purchaseSeats(tripId, seats) {
     throw err.response?.data || { error: "Failed to purchase seats" };
   }
 }
+
+// Get user's bookings
+export async function getUserBookings() {
+  try {
+    const res = await axios.get("/bookings/my-bookings");
+    return res.data;
+  } catch (err) {
+    throw err.response?.data || { error: "Failed to fetch bookings" };
+  }
+}

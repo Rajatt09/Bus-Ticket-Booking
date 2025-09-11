@@ -6,6 +6,7 @@ import App from "./App.jsx";
 import { Provider } from "react-redux";
 import { store } from "./store/store.js";
 import { BrowserRouter as Router } from "react-router-dom";
+import { NotificationProvider } from "./context/NotificationContext.jsx";
 import "./api/interceptor.js";
 
 axios.defaults.baseURL = import.meta.env.VITE_SERVER_URL;
@@ -14,9 +15,11 @@ axios.defaults.withCredentials = true;
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <Provider store={store}>
-      <Router>
-        <App />
-      </Router>
+      <NotificationProvider>
+        <Router>
+          <App />
+        </Router>
+      </NotificationProvider>
     </Provider>
   </StrictMode>
 );

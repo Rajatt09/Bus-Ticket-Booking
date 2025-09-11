@@ -1,4 +1,3 @@
-// src/pages/auth/Login.jsx
 import { useState } from "react";
 import { login } from "../../api/auth";
 import { useNavigate } from "react-router-dom";
@@ -9,20 +8,21 @@ export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false); // new state
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+    setLoading(true); // show loading
     try {
       await login(email, password);
 
-      // Get logged-in user from Redux
       const user = store.getState().auth.user;
-      console.log("Logged in user:", user);
 
       if (!user) {
         setError("Login failed: no user data");
+        setLoading(false);
         return;
       }
 
@@ -36,6 +36,8 @@ export default function Login() {
       }
     } catch (err) {
       setError(err.response?.data?.error || err.message);
+    } finally {
+      setLoading(false); // hide loading
     }
   };
 
@@ -58,7 +60,9 @@ export default function Login() {
             onChange={(e) => setPassword(e.target.value)}
             required
           />
-          <button type="submit">Login</button>
+          <button type="submit" disabled={loading}>
+            {loading ? "Please wait..." : "Login"}
+          </button>
         </form>
         {error && <p className="error-msg">{error}</p>}
         <p className="redirect-text">

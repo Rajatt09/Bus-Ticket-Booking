@@ -4,15 +4,10 @@ import { useSelector } from "react-redux";
 export default function ProtectedRoute({ children, allowedRoles }) {
   const { user } = useSelector((state) => state.auth);
 
-  console.log("ProtectedRoute - user:", user);
+  if (!user) return <Navigate to="/login" replace />;
 
-  if (!user) {
-    return <Navigate to="/login" replace />;
-  }
-
-  if (allowedRoles && !allowedRoles.includes(user.role)) {
+  if (allowedRoles && !allowedRoles.includes(user.role))
     return <Navigate to="/unauthorized" replace />;
-  }
 
   return children;
 }

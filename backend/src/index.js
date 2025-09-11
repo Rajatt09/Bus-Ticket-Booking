@@ -13,6 +13,7 @@ connectDB()
       console.log(`Server running on port ${PORT}`);
     });
 
-    socketConnection(server);
+    // socketConnection(server);
+    const io = socketConnection(server);
   })
   .catch((err) => console.log("DATABASE connection failed ", err));

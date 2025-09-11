@@ -51,6 +51,9 @@ export const login = async (req, res) => {
     user.user_metadata?.role || "passenger"
   );
 
+  // Create user in our database if not exists
+  await createUserInDB(user, user.user_metadata?.role || "passenger");
+
   // Set refresh_token in HttpOnly cookie
   res.cookie("refresh_token", session.refresh_token, {
     httpOnly: true,
@@ -83,6 +86,9 @@ export const signUp = async (req, res) => {
 
   const { session, user } = data;
 
+  // Create user in database
+  const dbUser = await createUserInDB(user, role);
+
   res.cookie("refresh_token", session?.refresh_token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
@@ -90,7 +96,7 @@ export const signUp = async (req, res) => {
     path: "/",
   });
 
-  return res.json({ access_token: session?.access_token, user });
+  return res.json({ access_token: session?.access_token, user: dbUser });
 };
 
 export const refreshToken = async (req, res) => {
@@ -103,6 +109,9 @@ export const refreshToken = async (req, res) => {
 
   const { session, user } = data;
 
+  // Get user from database
+  const dbUser = await User.findOne({ where: { sub: user.id } });
+
   // Reset cookie with new refresh token
   res.cookie("refresh_token", session.refresh_token, {
     httpOnly: true,
@@ -113,7 +122,7 @@ export const refreshToken = async (req, res) => {
 
   return res.json({
     access_token: session.access_token,
-    user,
+    user: dbUser || user,
   });
 };
 

@@ -11,6 +11,6 @@ Booking.belongsTo(User, { foreignKey: "userId", targetKey: "sub" });
 
 // BusTrip → Booking
 BusTrip.hasMany(Booking, { foreignKey: "tripId" });
-Booking.belongsTo(BusTrip, { foreignKey: "tripId" });
+Booking.belongsTo(BusTrip, { foreignKey: "tripId", as: "trip" });
 
 export { User, BusTrip, Booking };

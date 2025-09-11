@@ -1,5 +1,9 @@
 import express from "express";
-import { holdSeats, purchaseSeats } from "../controllers/booking.controller.js";
+import {
+  holdSeats,
+  purchaseSeats,
+  getUserBookings,
+} from "../controllers/booking.controller.js";
 import { authMiddleware } from "../middlewares/auth.middleware.js";
 import { roleCheck } from "../middlewares/roleCheck.middleware.js";
 
@@ -11,6 +15,12 @@ router.post(
   authMiddleware,
   roleCheck("passenger"),
   purchaseSeats
+);
+router.get(
+  "/my-bookings",
+  authMiddleware,
+  roleCheck("passenger"),
+  getUserBookings
 );
 
 export default router;

@@ -1,35 +1,34 @@
-// src/pages/auth/Signup.jsx
 import { useState } from "react";
 import { signup } from "../../api/auth";
 import { useNavigate } from "react-router-dom";
-import { store } from "../../store/store";
-import { useSelector } from "react-redux";
 import "./Auth.css";
 
 export default function Signup() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState("passenger"); // default role
+  const [role, setRole] = useState("passenger");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false); // new state
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
     setMessage("");
+    setLoading(true); // show loading
     try {
-      await signup(email, password, role); // pass role also
+      await signup(email, password, role);
       setMessage(
         "Signup successful! A verification email has been sent to your account."
       );
       setEmail("");
       setPassword("");
-      setRole("passenger"); // reset to default
-      // Optional: redirect to login after a delay
-      // setTimeout(() => navigate("/login"), 4000);
+      setRole("passenger");
     } catch (err) {
       setError(err.response?.data?.error || err.message);
+    } finally {
+      setLoading(false); // hide loading
     }
   };
 
@@ -53,7 +52,6 @@ export default function Signup() {
             required
           />
 
-          {/* Role Selection */}
           <select
             value={role}
             onChange={(e) => setRole(e.target.value)}
@@ -63,7 +61,9 @@ export default function Signup() {
             <option value="organizer">Organizer</option>
           </select>
 
-          <button type="submit">Sign Up</button>
+          <button type="submit" disabled={loading}>
+            {loading ? "Please wait..." : "Sign Up"}
+          </button>
         </form>
         {message && <p className="success-msg">{message}</p>}
         {error && <p className="error-msg">{error}</p>}

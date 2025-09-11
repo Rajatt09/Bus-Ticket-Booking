@@ -8,7 +8,6 @@ import { refreshToken } from "./api/auth";
 import { useSelector } from "react-redux";
 import PassengerDashboard from "./pages/passenger/PassengerDashboard";
 import OrganiserDashboard from "./pages/organiser/OrganiserDashboard";
-import CreateTrip from "./pages/organiser/CreateTrip";
 import TripDetails from "./pages/passenger/TripDetails";
 import MyBookings from "./pages/passenger/MyBookings";
 import Profile from "./pages/profile/Profile";
@@ -18,12 +17,17 @@ function AuthChecker() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (!user) {
+    const currentPath = window.location.pathname;
+    const publicPaths = ["/login", "/signup", "/"];
+
+    if (!user && !publicPaths.includes(currentPath)) {
       const checkAuth = async () => {
         try {
           await refreshToken();
         } catch {
-          navigate("/login", { replace: true });
+          if (!publicPaths.includes(currentPath)) {
+            navigate("/login", { replace: true });
+          }
         }
       };
       checkAuth();
@@ -79,14 +83,6 @@ function App() {
           element={
             <ProtectedRoute allowedRoles={["organizer"]}>
               <OrganiserDashboard />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/organiser/create-trip"
-          element={
-            <ProtectedRoute allowedRoles={["organizer"]}>
-              <CreateTrip />
             </ProtectedRoute>
           }
         />

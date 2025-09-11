@@ -1,6 +1,6 @@
 import axios from "axios";
-import { setCredentials, clearAuth } from "../store/authSlice";
 import { store } from "../store/store";
+import { setCredentials, clearAuth } from "../store/authSlice";
 
 export async function login(email, password) {
   const res = await axios.post("/auth/login", { email, password });
