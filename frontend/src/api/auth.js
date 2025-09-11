@@ -9,6 +9,14 @@ export async function login(email, password) {
   store.dispatch(setCredentials({ accessToken: access_token, user }));
 }
 
+export async function signup(email, password, role) {
+  const res = await axios.post("/auth/signup", { email, password, role });
+  const { access_token, user } = res.data;
+
+  store.dispatch(setCredentials({ accessToken: access_token, user }));
+  return user;
+}
+
 export async function refreshToken() {
   try {
     const res = await axios.post("/auth/refresh");

@@ -15,16 +15,22 @@ axios.interceptors.request.use((config) => {
 axios.interceptors.response.use(
   (res) => res,
   async (error) => {
-    if (error.response?.status === 401) {
+    const originalRequest = error.config;
+
+    if (
+      error.response?.status === 401 &&
+      !originalRequest._retry &&
+      !originalRequest.url.includes("/auth/refresh")
+    ) {
+      originalRequest._retry = true;
       await refreshToken();
       const token = store.getState().auth.accessToken;
       if (token) {
-        error.config.headers.Authorization = `Bearer ${token}`;
-        return axios.request(error.config);
+        originalRequest.headers.Authorization = `Bearer ${token}`;
+        return axios.request(originalRequest);
       }
     }
+
     return Promise.reject(error);
   }
 );
-
-export default api;
