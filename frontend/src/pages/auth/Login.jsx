@@ -41,42 +41,48 @@ export default function Login() {
   };
 
   return (
-    <div className="auth-container">
-      <div className="auth-content">
-        <div className="auth-left">
-          <h1>BusBook</h1>
-          <p>Real-Time Bus Ticketing</p>
-        </div>
+    <div>
+      <div className="auth-container">
+        <p className="render-free-tier-note">
+          Since this is deployed on Render free tier, it might take a few
+          minutes to respond.
+        </p>
+        <div className="auth-content">
+          <div className="auth-left">
+            <h1>BusBook</h1>
+            <p>Real-Time Bus Ticketing</p>
+          </div>
 
-        <div className="auth-separator"></div>
+          <div className="auth-separator"></div>
 
-        <div className="auth-right">
-          <div className="auth-card">
-            <h2>Login</h2>
-            <form onSubmit={handleSubmit}>
-              <input
-                type="email"
-                placeholder="Email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-              <input
-                type="password"
-                placeholder="Password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-              <button type="submit" disabled={loading}>
-                {loading ? "Please wait..." : "Login"}
-              </button>
-            </form>
-            {error && <p className="error-msg">{error}</p>}
-            <p className="redirect-text">
-              Don't have an account?{" "}
-              <span onClick={() => navigate("/signup")}>Sign Up</span>
-            </p>
+          <div className="auth-right">
+            <div className="auth-card">
+              <h2>Login</h2>
+              <form onSubmit={handleSubmit}>
+                <input
+                  type="email"
+                  placeholder="Email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                />
+                <input
+                  type="password"
+                  placeholder="Password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
+                <button type="submit" disabled={loading}>
+                  {loading ? "Please wait..." : "Login"}
+                </button>
+              </form>
+              {error && <p className="error-msg">{error}</p>}
+              <p className="redirect-text">
+                Don't have an account?{" "}
+                <span onClick={() => navigate("/signup")}>Sign Up</span>
+              </p>
+            </div>
           </div>
         </div>
       </div>

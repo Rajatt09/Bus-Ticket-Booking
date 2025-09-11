@@ -34,6 +34,10 @@ export default function Signup() {
 
   return (
     <div className="auth-container">
+      <p className="render-free-tier-note">
+        Since this is deployed on Render free tier, it might take a few minutes
+        to respond.
+      </p>
       <div className="auth-content">
         <div className="auth-left">
           <h1>BusBook</h1>
