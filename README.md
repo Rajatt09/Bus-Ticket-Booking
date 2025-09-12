@@ -156,6 +156,26 @@ npm run dev
 
 ---
 
+## Docker Build & Run Locally
+
+**Build the Docker image:**
+
+```bash
+docker build -t busbook-app .
+```
+
+**Run the container:**
+
+```bash
+docker run -p 8000:8000 --env-file .env busbook-app
+```
+
+Replace `8000` with the port you want to expose.
+
+> The `.env` file should contain both backend and frontend environment variables if needed.
+
+---
+
 ## Deployment
 
 ### Docker Deployment (Single Container)
@@ -170,10 +190,42 @@ npm run dev
 
 ## API Endpoints
 
-- **Auth:** `/api/v1/auth/login`, `/api/v1/auth/register`
-- **Users:** `/api/v1/users/`
-- **Trips:** `/api/v1/trips/`
-- **Bookings:** `/api/v1/bookings/`
+### Auth
+
+| Method | Endpoint               | Description                           | Protected |
+| ------ | ---------------------- | ------------------------------------- | --------- |
+| POST   | `/api/v1/auth/login`   | Login a user (passenger or organizer) | ❌        |
+| POST   | `/api/v1/auth/signup`  | Register a new user                   | ❌        |
+| POST   | `/api/v1/auth/logout`  | Logout user and clear tokens          | ✅        |
+| POST   | `/api/v1/auth/refresh` | Refresh access token                  | ✅        |
+
+### Users
+
+| Method | Endpoint           | Description                     | Protected           |
+| ------ | ------------------ | ------------------------------- | ------------------- |
+| GET    | `/api/v1/users/me` | Get current user profile        | ✅                  |
+| PUT    | `/api/v1/users/me` | Update current user profile     | ✅                  |
+| GET    | `/api/v1/users/`   | Get trips/bookings of organizer | ✅ (Organizer only) |
+
+### Trips
+
+| Method | Endpoint                  | Description                        | Protected           |
+| ------ | ------------------------- | ---------------------------------- | ------------------- |
+| POST   | `/api/v1/trips/`          | Create a new trip (Organizer only) | ✅                  |
+| GET    | `/api/v1/trips/organizer` | Get all trips created by organizer | ✅ (Organizer only) |
+| GET    | `/api/v1/trips/`          | Get all trips                      | ✅                  |
+| GET    | `/api/v1/trips/:id`       | Get trip details by ID             | ✅                  |
+
+### Bookings
+
+| Method | Endpoint                        | Description                            | Protected |
+| ------ | ------------------------------- | -------------------------------------- | --------- |
+| POST   | `/api/v1/bookings/:id/hold`     | Hold seats for a trip (Passenger only) | ✅        |
+| POST   | `/api/v1/bookings/:id/purchase` | Purchase held seats (Passenger only)   | ✅        |
+| GET    | `/api/v1/bookings/my-bookings`  | Get current passenger’s bookings       | ✅        |
+
+> ✅ Protected: Requires authentication (`authMiddleware`).  
+> 🔒 Role restricted: Some routes require passenger or organizer role.
 
 All endpoints are JWT-protected and role-based.
 
